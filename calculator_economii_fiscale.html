@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Economii Fiscale — Free Labs SRL</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark:   #0F6E56;
+    --green-mid:    #1D9E75;
+    --green-light:  #5DCAA5;
+    --green-pale:   #E1F5EE;
+    --charcoal:     #1e2422;
+    --stone:        #6b7c76;
+    --stone-light:  #e8efec;
+    --white:        #ffffff;
+    --red-soft:     #fce8e8;
+    --red-text:     #a32d2d;
+    --amber-soft:   #fdf3e0;
+    --amber-text:   #7a4f00;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans:  'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: #f2f7f5;
+    color: var(--charcoal);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--green-dark);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 3px; padding: 6px 6px 5px;
+    flex-shrink: 0;
+  }
+  .logo-icon span {
+    display: block; border-radius: 2px;
+    background: white;
+  }
+  .logo-text { color: white; }
+  .logo-text .name { font-family: var(--serif); font-size: 18px; line-height: 1.1; }
+  .logo-text .sub  { font-size: 10px; letter-spacing: 2.5px; color: #9FE1CB; margin-top: 1px; }
+
+  /* HERO */
+  .hero {
+    background: var(--green-dark);
+    padding: 36px 24px 48px;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 32px;
+    background: #f2f7f5;
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .hero h1 { font-family: var(--serif); font-size: clamp(22px, 5vw, 32px); font-weight: 400; margin-bottom: 10px; line-height: 1.2; }
+  .hero p  { font-size: 14px; color: #9FE1CB; max-width: 460px; margin: 0 auto; line-height: 1.6; }
+
+  /* MAIN */
+  .main { max-width: 680px; margin: 0 auto; padding: 24px 16px 40px; }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(15,110,86,0.1);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--green-mid);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--green-pale);
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+  /* FIELD */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 13px; color: var(--stone); font-weight: 500; }
+  .field .hint  { font-size: 11px; color: #9ab5ad; line-height: 1.5; }
+  .field input, .field select {
+    height: 42px;
+    border: 1.5px solid #d0e8e0;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--charcoal);
+    background: white;
+    transition: border-color .2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--green-mid); }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: var(--green-pale);
+    color: var(--green-dark);
+    font-weight: 500;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+
+  /* RESULTS GRID */
+  .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .result-card { background: #f7fbf9; border-radius: 10px; padding: 14px 16px; border: 1px solid rgba(15,110,86,0.08); }
+  .result-card .rl { font-size: 11px; color: var(--stone); margin-bottom: 4px; font-weight: 500; }
+  .result-card .rv { font-size: 20px; font-weight: 500; line-height: 1.2; }
+
+  /* DETAIL BOX */
+  .detail-box {
+    background: var(--green-pale);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    color: var(--green-dark);
+    line-height: 2;
+    margin-bottom: 16px;
+    border-left: 3px solid var(--green-mid);
+    border-radius: 0 10px 10px 0;
+  }
+  .detail-box .warn { color: var(--amber-text); }
+  .detail-box .sep-line { color: #9FE1CB; }
+
+  /* CHART */
+  .chart-wrap { position: relative; width: 100%; height: 190px; margin-bottom: 16px; }
+
+  /* DISCLAIMER */
+  .disclaimer { font-size: 11px; color: var(--stone); line-height: 1.6; margin-bottom: 18px; padding: 10px 14px; background: var(--stone-light); border-radius: 8px; }
+
+  /* CTA */
+  .cta-btn {
+    display: block;
+    width: 100%;
+    background: var(--green-dark);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background .2s, transform .1s;
+  }
+  .cta-btn:hover  { background: var(--green-mid); }
+  .cta-btn:active { transform: scale(0.99); }
+  .cta-btn small  { display: block; font-size: 12px; font-weight: 300; color: #9FE1CB; margin-top: 3px; }
+
+  /* CONTACT FOOTER */
+  .contact-bar {
+    background: var(--green-dark);
+    padding: 20px 24px;
+    text-align: center;
+    color: white;
+    margin-top: 8px;
+  }
+  .contact-bar p { font-size: 13px; color: #9FE1CB; margin-bottom: 6px; }
+  .contact-bar .cinfo { font-size: 14px; font-weight: 500; color: white; }
+
+  @media (max-width: 420px) {
+    .results-grid { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 28px 16px 44px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo-icon">
+    <span style="width:5px;height:8px;opacity:.4;"></span>
+    <span style="width:5px;height:12px;opacity:.6;"></span>
+    <span style="width:5px;height:18px;opacity:.85;"></span>
+    <span style="width:5px;height:24px;"></span>
+  </div>
+  <div class="logo-text">
+    <div class="name">Free Labs SRL</div>
+    <div class="sub">Expert Contabil</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Calculator de economii fiscale</h1>
+  <p>Află cât poți economisi legal prin optimizare fiscală și dacă economiile acoperă costul contabilității.</p>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DATE GENERALE -->
+  <div class="card">
+    <div class="card-title">Date generale</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Cifra de afaceri anuală (RON)</label>
+        <input type="number" id="ca" value="300000" min="0" step="1000" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Cheltuieli deductibile (RON)</label>
+        <input type="number" id="ch" value="200000" min="0" step="1000" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Nr. angajați</label>
+        <input type="number" id="ang" value="3" min="0" max="500" step="1" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Forma juridică</label>
+        <select id="tip" onchange="calc()">
+          <option value="micro">Microîntreprindere (1% / 3%)</option>
+          <option value="profit" selected>Impozit pe profit (16%)</option>
+          <option value="pfa">PFA — sistem real</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACILITATI -->
+  <div class="card">
+    <div class="card-title">Facilități fiscale aplicabile</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Profit reinvestit în echipamente <span class="badge">art. 22 CF</span></label>
+        <input type="number" id="reinv" value="15000" min="0" step="1000" oninput="calc()">
+        <span class="hint">Scutire 100% impozit pe suma reinvestită. Cel mai avantajos instrument fiscal.</span>
+      </div>
+      <div class="field">
+        <label>Echipamente (amortizare accelerată) <span class="badge">art. 28 CF</span></label>
+        <input type="number" id="amort" value="10000" min="0" step="1000" oninput="calc()">
+        <span class="hint">50% deductibil în an 1 vs ~20% liniar → deducere suplimentară reală ~30%.</span>
+      </div>
+      <div class="field">
+        <label>Cheltuieli C&amp;D / inovare <span class="badge">art. 20 CF</span></label>
+        <input type="number" id="rd" value="0" min="0" step="1000" oninput="calc()">
+        <span class="hint">Deducere suplimentară 50% din cheltuielile de cercetare-dezvoltare.</span>
+      </div>
+      <div class="field">
+        <label>Sponsorizări / donații <span class="badge">art. 25 CF</span></label>
+        <input type="number" id="spon" value="0" min="0" step="500" oninput="calc()">
+        <span class="hint">Redirecționare din impozitul datorat. Max 75% din impozit și 0,75% din CA.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- REZULTATE -->
+  <div class="card">
+    <div class="card-title">Rezultate estimate</div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="rl">Fără optimizare</div>
+        <div class="rv" id="r-fara" style="color:#a32d2d;">—</div>
+      </div>
+      <div class="result-card">
+        <div class="rl">Cu optimizare</div>
+        <div class="rv" id="r-cu" style="color:#0F6E56;">—</div>
+      </div>
+      <div class="result-card">
+        <div class="rl">Economii estimate</div>
+        <div class="rv" id="r-eco" style="color:#1D9E75;">—</div>
+      </div>
+      <div class="result-card">
+        <div class="rl">Acoperire onorariu</div>
+        <div class="rv" id="r-hon" style="font-size:14px;">—</div>
+      </div>
+    </div>
+
+    <div class="detail-box" id="detail-box">
+      <div id="detail-list"></div>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="myChart"></canvas>
+    </div>
+
+    <div class="disclaimer">
+      * Estimare orientativă bazată pe facilitățile Codului Fiscal român. Economia reală depinde de analiza detaliată a situației fiecărei firme. Valorile nu constituie consultanță fiscală certificată.
+    </div>
+
+    <a href="https://www.facebook.com/freelabssrl" target="_blank" class="cta-btn" id="cta">
+      Solicită analiză gratuită — fără obligații
+      <small>Expert Contabil Free Labs SRL · Cluj-Napoca & Vatra Dornei</small>
+    </a>
+  </div>
+
+</main>
+
+<!-- CONTACT -->
+<footer class="contact-bar">
+  <p>Ai întrebări? Scrie-ne direct pe Facebook sau pe email</p>
+  <div class="cinfo">Free Labs SRL &nbsp;·&nbsp; contact@free-labs.ro &nbsp;·&nbsp; Cluj-Napoca &amp; Vatra Dornei</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let chartInst = null;
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('ro-RO') + ' RON';
+}
+
+function calc() {
+  const ca    = parseFloat(document.getElementById('ca').value)    || 0;
+  const ch    = parseFloat(document.getElementById('ch').value)    || 0;
+  const ang   = parseFloat(document.getElementById('ang').value)   || 0;
+  const reinv = parseFloat(document.getElementById('reinv').value) || 0;
+  const amort = parseFloat(document.getElementById('amort').value) || 0;
+  const rd    = parseFloat(document.getElementById('rd').value)    || 0;
+  const spon  = parseFloat(document.getElementById('spon').value)  || 0;
+  const tip   = document.getElementById('tip').value;
+
+  const profit_brut = Math.max(0, ca - ch);
+  let impozit_fara = 0;
+  let impozit_cu   = 0;
+  const linii = [];
+
+  if (tip === 'micro') {
+    const cota = ang >= 1 ? 0.01 : 0.03;
+    const cota_txt = ang >= 1 ? '1%' : '3%';
+    impozit_fara = ca * cota;
+    linii.push('Bază de calcul (CA): ' + fmt(ca));
+    linii.push('Cotă microîntreprindere ' + cota_txt + ' → Impozit brut: ' + fmt(impozit_fara));
+    impozit_cu = impozit_fara;
+    const spon_max = Math.min(spon, impozit_cu * 0.75, ca * 0.0075);
+    if (spon_max > 0) {
+      impozit_cu = Math.max(0, impozit_cu - spon_max);
+      linii.push('Sponsorizări redirecționate (art. 25 CF): −' + fmt(spon_max));
+    }
+    if (reinv > 0 || amort > 0) {
+      linii.push('warn:Art. 22 și amortizarea accelerată nu se aplică la microîntreprindere — impozitul se calculează pe CA.');
+    }
+
+  } else if (tip === 'profit') {
+    impozit_fara = profit_brut * 0.16;
+    linii.push('Profit brut (CA − cheltuieli): ' + fmt(profit_brut));
+    linii.push('Impozit standard 16%: ' + fmt(impozit_fara));
+    let baza = profit_brut;
+    const reinv_e = Math.min(reinv, profit_brut);
+    if (reinv_e > 0) {
+      const eco_r = reinv_e * 0.16;
+      baza = Math.max(0, baza - reinv_e);
+      linii.push('Scutire profit reinvestit (art. 22 CF): −' + fmt(reinv_e) + ' din bază → economie ' + fmt(eco_r));
+    }
+    if (amort > 0) {
+      const ded_a = amort * 0.30;
+      baza = Math.max(0, baza - ded_a);
+      linii.push('Amortizare accelerată (art. 28 CF): deducere supli. ' + fmt(ded_a) + ' → economie ' + fmt(ded_a * 0.16));
+    }
+    if (rd > 0) {
+      const ded_rd = rd * 0.50;
+      baza = Math.max(0, baza - ded_rd);
+      linii.push('Deducere suplimentară C&D 50% (art. 20 CF): −' + fmt(ded_rd) + ' din bază → economie ' + fmt(ded_rd * 0.16));
+    }
+    const rez = Math.min(baza * 0.05, baza * 0.20);
+    const eco_rez = rez * 0.16;
+    baza = Math.max(0, baza - rez);
+    if (eco_rez > 0) {
+      linii.push('Rezervă legală 5% (art. 26 CF): −' + fmt(rez) + ' din bază → economie ' + fmt(eco_rez));
+    }
+    impozit_cu = baza * 0.16;
+    const spon_max = Math.min(spon, impozit_cu * 0.75, ca * 0.0075);
+    if (spon_max > 0) {
+      impozit_cu = Math.max(0, impozit_cu - spon_max);
+      linii.push('Sponsorizări redirecționate (art. 25 CF): −' + fmt(spon_max) + ' din impozitul datorat');
+    }
+    linii.push('sep');
+    linii.push('Impozit final optimizat: ' + fmt(impozit_cu));
+
+  } else {
+    const venit_net = Math.max(0, ca - Math.min(ch, ca * 0.40));
+    impozit_fara = venit_net * 0.20;
+    linii.push('Venit net estimat: ' + fmt(venit_net));
+    linii.push('Impozit venit 10% + CASS 10%: ' + fmt(impozit_fara));
+    let vopt = venit_net;
+    if (amort > 0) { const d = amort * 0.50; vopt = Math.max(0, vopt - d); linii.push('Amortizare accelerată 50%: −' + fmt(d)); }
+    if (rd > 0)    { vopt = Math.max(0, vopt - rd); linii.push('Cheltuieli C&D deductibile integral: −' + fmt(rd)); }
+    impozit_cu = vopt * 0.20;
+    linii.push('sep');
+    linii.push('Impozit final optimizat: ' + fmt(impozit_cu));
+  }
+
+  const eco = Math.max(0, impozit_fara - impozit_cu);
+  document.getElementById('r-fara').textContent = fmt(impozit_fara);
+  document.getElementById('r-cu').textContent   = fmt(impozit_cu);
+  document.getElementById('r-eco').textContent  = fmt(eco);
+
+  const onor = 4800;
+  const honEl = document.getElementById('r-hon');
+  if (eco >= onor) {
+    honEl.textContent = 'DA — acoperit integral';
+    honEl.style.color = '#0F6E56';
+  } else if (eco > 0) {
+    honEl.textContent = Math.round((eco / onor) * 100) + '% acoperit';
+    honEl.style.color = '#7a4f00';
+  } else {
+    honEl.textContent = '—';
+    honEl.style.color = '#6b7c76';
+  }
+
+  document.getElementById('detail-list').innerHTML = linii.map(l => {
+    if (l === 'sep') return '<span style="color:#9FE1CB;">─────────────────────────────</span>';
+    if (l.startsWith('warn:')) return '<span style="color:#7a4f00;">⚠ ' + l.slice(5) + '</span>';
+    return '<span>' + l + '</span>';
+  }).join('<br>');
+
+  if (chartInst) chartInst.destroy();
+  chartInst = new Chart(document.getElementById('myChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Fără optimizare', 'Cu optimizare', 'Economii'],
+      datasets: [{
+        data: [Math.round(impozit_fara), Math.round(impozit_cu), Math.round(eco)],
+        backgroundColor: ['#f09595', '#5DCAA5', '#1D9E75'],
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' ' + Math.round(ctx.raw).toLocaleString('ro-RO') + ' RON' } }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#6b7c76', font: { size: 12, family: "'DM Sans', sans-serif" } } },
+        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#6b7c76', font: { size: 11, family: "'DM Sans', sans-serif" }, callback: v => Math.round(v).toLocaleString('ro-RO') } }
+      }
+    }
+  });
+}
+
+calc();
+</script>
+</body>
+</html>
